@@ -1,5 +1,9 @@
 # SSCATeR: 3D object detection every 10 ms on a LiDAR stream (KITTI, trained weights)
 
+![Bird's-eye view of KITTI frame 000008 with the detected boxes](docs/kitti_000008_bev.png)
+
+*KITTI frame 000008 (front camera view), boxes with a score of at least 0.3 after the 10 chunks of the sweep: 10 cars and 1 pedestrian. Drawn with `tools/show_boxes.py`.*
+
 A GPU implementation of PointPillars for a LiDAR stream that arrives in **10 ms chunks**, running **OpenPCDet's trained KITTI PointPillars** (Car, Pedestrian, Cyclist) on KITTI sweeps:
 
 * A 100 ms window is kept as 10 slots of 10 ms. A KITTI sweep is streamed as 10 azimuth sectors of 36°, one per 10 ms chunk.
@@ -17,10 +21,6 @@ This repository builds on [SSCATeR-PointPillars-optimized](https://github.com/Ma
 | average over 199 chunks | 2.08 ms | 1.04 ms |
 | first chunk (computes the whole map once) | 33.7 ms | 14.3 ms |
 | boxes on frame 000008 | the same as the NumPy port of OpenPCDet, to 0.1 mm and 1e-5 in score | the same as FP32, to 2 mm and 0.002 in score |
-
-![Bird's-eye view of KITTI frame 000008 with the detected boxes](docs/kitti_000008_bev.png)
-
-*KITTI frame 000008 (front camera view), boxes with a score of at least 0.3 after the 10 chunks of the sweep: 10 cars and 1 pedestrian. Drawn with `tools/show_boxes.py`.*
 
 ## SSCATeR repositories
 
@@ -305,6 +305,7 @@ Two conventions to check against your training code:
 | `tools/openpcdet_common.py`, `tools/make_openpcdet_test.py` | shared helpers; random OpenPCDet checkpoint and synthetic sweeps for the tests |
 | `tools/cpu_emulator/` | CPU emulation for testing without a GPU |
 | `docs/kitti_000008_bev.png` | the picture above |
+| `LICENSE`, `CITATION.cff` | Apache License 2.0; citation data for GitHub's "Cite this repository" |
 
 ## Citation
 
@@ -322,3 +323,7 @@ If you use this code, please cite:
   doi     = {10.1109/JSEN.2026.3658228}
 }
 ```
+
+## License
+
+Copyright 2026 Manduhu. The code is licensed under the [Apache License 2.0](LICENSE). The picture `docs/kitti_000008_bev.png` is drawn from KITTI data, which its authors publish under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), so the Apache License does not cover it.
