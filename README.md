@@ -1,4 +1,4 @@
-# Streaming sparse PointPillars on CUDA: test on KITTI with trained weights
+# SSCATeR: 3D object detection every 10 ms on a LiDAR stream (KITTI, trained weights)
 
 A GPU implementation of PointPillars for a LiDAR stream that arrives in **10 ms chunks**, running **OpenPCDet's trained KITTI PointPillars** (Car, Pedestrian, Cyclist) on KITTI sweeps:
 
@@ -7,7 +7,7 @@ A GPU implementation of PointPillars for a LiDAR stream that arrives in **10 ms 
 * The whole detection head runs on the GPU: head convolution, decoding, top-K and rotated BEV NMS.
 * `tools/convert_openpcdet.py` turns OpenPCDet's checkpoint into weight files. The boxes are checked against an independent NumPy port of OpenPCDet's inference (`tools/openpcdet_numpy.py`) and can be compared with OpenPCDet itself (`tools/openpcdet_predict.py`).
 
-This repository builds on [Optimized-Streaming-sparse-PointPillars](https://github.com/Manduhu-ai/pointpillars_inference_optimized): the same pipeline and kernels (see there for the optimization steps), plus OpenPCDet's network, the conversion and comparison tools, and FP16 Tensor Cores for its wide layers.
+This repository builds on [SSCATeR-PointPillars-optimized](https://github.com/Manduhu-ai/SSCATeR-PointPillars-optimized): the same pipeline and kernels (see there for the optimization steps), plus OpenPCDet's network, the conversion and comparison tools, and FP16 Tensor Cores for its wide layers.
 
 **RTX 3080 Ti Laptop GPU**, OpenPCDet's checkpoint, KITTI frame 000008 streamed as a 20-sweep sequence (GPU time per 10 ms chunk):
 
@@ -21,6 +21,14 @@ This repository builds on [Optimized-Streaming-sparse-PointPillars](https://gith
 ![Bird's-eye view of KITTI frame 000008 with the detected boxes](docs/kitti_000008_bev.png)
 
 *KITTI frame 000008 (front camera view), boxes with a score of at least 0.3 after the 10 chunks of the sweep: 10 cars and 1 pedestrian. Drawn with `tools/show_boxes.py`.*
+
+## SSCATeR repositories
+
+| repository | what it is |
+|---|---|
+| [SSCATeR-PointPillars-baseline](https://github.com/Manduhu-ai/SSCATeR-PointPillars-baseline) | the complete streaming pipeline: receive and grid queues, incremental scatter-based sparse convolution (gather → cuBLAS GEMM → scatter-add), SSD detection head on the GPU |
+| [SSCATeR-PointPillars-optimized](https://github.com/Manduhu-ai/SSCATeR-PointPillars-optimized) | the same network and results, 2.4× faster in FP32 and 4.3× faster with FP16 Tensor Cores (3.06 / 1.74 ms per 10 ms chunk on an RTX 3080 Ti Laptop GPU) |
+| **SSCATeR-PointPillars-KITTI** (this repository) | OpenPCDet's trained KITTI PointPillars (Car, Pedestrian, Cyclist) on KITTI sweeps: the same boxes as OpenPCDet's network, the busiest 10 ms chunk in 3.6 ms with FP16 |
 
 ## Paper
 
@@ -61,7 +69,7 @@ After the first chunk, every chunk stays within the 10 ms budget, with a margin 
 
 ### Default network (synthetic stream)
 
-Without `--openpcdet` the program runs the Keras-style PointPillars of the original code (504 × 504 pillars, 64 channels, 21 anchors) on a built-in synthetic scanning LiDAR. On the same GPU a 10 ms chunk takes 3.06 ms in FP32 and 1.74 ms with `--fp16`; [pointpillars_inference_optimized](https://github.com/Manduhu-ai/pointpillars_inference_optimized) explains how those numbers were reached.
+Without `--openpcdet` the program runs the Keras-style PointPillars of the original code (504 × 504 pillars, 64 channels, 21 anchors) on a built-in synthetic scanning LiDAR. On the same GPU a 10 ms chunk takes 3.06 ms in FP32 and 1.74 ms with `--fp16`; [SSCATeR-PointPillars-optimized](https://github.com/Manduhu-ai/SSCATeR-PointPillars-optimized) explains how those numbers were reached.
 
 ## How to test
 
