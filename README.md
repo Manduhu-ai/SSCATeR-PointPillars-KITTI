@@ -7,7 +7,7 @@ A GPU implementation of PointPillars for a LiDAR stream that arrives in **10 ms 
 * The whole detection head runs on the GPU: head convolution, decoding, top-K and rotated BEV NMS.
 * `tools/convert_openpcdet.py` turns OpenPCDet's checkpoint into weight files. The boxes are checked against an independent NumPy port of OpenPCDet's inference (`tools/openpcdet_numpy.py`) and can be compared with OpenPCDet itself (`tools/openpcdet_predict.py`).
 
-This repository builds on [pointpillars_inference_optimized](https://github.com/Manduhu-ai/pointpillars_inference_optimized): the same pipeline and kernels (see there for the optimization steps), plus OpenPCDet's network, the conversion and comparison tools, and FP16 Tensor Cores for its wide layers.
+This repository builds on [Optimized-Streaming-sparse-PointPillars](https://github.com/Manduhu-ai/pointpillars_inference_optimized): the same pipeline and kernels (see there for the optimization steps), plus OpenPCDet's network, the conversion and comparison tools, and FP16 Tensor Cores for its wide layers.
 
 **RTX 3080 Ti Laptop GPU**, OpenPCDet's checkpoint, KITTI frame 000008 streamed as a 20-sweep sequence (GPU time per 10 ms chunk):
 
